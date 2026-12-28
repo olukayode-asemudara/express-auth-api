@@ -1,0 +1,41 @@
+import { login } from "../src/services/authService.js";
+
+describe("login with valid credentials", () => {
+  it("should return true when credentials are valid", () => {
+    const result = login("admin", "password");
+
+    expect(result).toBe(true);
+  });
+});
+
+describe("login with invalid credentials", () => {
+  it("should return false when credentials are invalid", () => {
+    const result = login("user", "wrongpassword");
+
+    expect(result).toBe(false);
+  });
+
+  describe("login with empty credentials", () => {
+    it("should return false when credentials are empty", () => {
+      const result = login("", "");
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe("login with null credentials", () => {
+    it("should return false when credentials are null", () => {
+      const result = login(null, null);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe("login with undefined credentials", () => {
+    it("should return false when credentials are undefined", () => {
+      const result = login(undefined, undefined);
+
+      expect(result).toBe(false);
+    });
+  });
+});
