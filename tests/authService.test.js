@@ -1,3 +1,18 @@
+import mongoose from "mongoose";
+import User from "../src/models/user.js";
+
+beforeAll(async () => {
+  await mongoose.connect("mongodb://127.0.0.1:27017/express_auth_test");
+});
+
+afterAll(async () => {
+  await mongoose.disconnect();
+});
+
+beforeEach(async () => {
+  await User.deleteMany({});
+});
+
 import { login, register, logout } from "../src/services/authService.js";
 
 describe("login with valid credentials", () => {
@@ -40,23 +55,28 @@ describe("login with invalid credentials", () => {
   });
 
   describe("register with valid credentials", () => {
-    it("should return true when username and password are provided", () => {
-      const result = register("john", "password123");
+    it("should save a new user to the database", async () => {
+      await register("john", "password123");
 
-      expect(result).toBe(true);
+      const user = await User.findOne({ username: "john" });
+
+      expect(user).not.toBeNull();
+      expect(user.username).toBe("john");
+      expect(user.passwordHash).toBeDefined();
+      expect(user.passwordHash).not.toBe("password123");
     });
   });
 
   describe("register with invalid credentials", () => {
-    it("should return false when username is missing", () => {
-      const result = register("", "password123");
+    it("should return false when username is missing", async () => {
+      const result = await register("", "password123");
 
       expect(result).toBe(false);
     });
   });
 
-  it("should return false when password is missing", () => {
-    const result = register("john", "");
+  it("should return false when password is missing", async () => {
+    const result = await register("john", "");
 
     expect(result).toBe(false);
   });
