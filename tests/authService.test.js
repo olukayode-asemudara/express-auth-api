@@ -17,88 +17,83 @@ beforeEach(async () => {
 
 // LOGIN
 describe("login", () => {
-  describe("with valid credentials", () => {
-    it("should return a valid JWT when credentials are correct", async () => {
-      await register("john", "password123");
+  it("should return a valid JWT when credentials are correct", async () => {
+    await register("john", "password123");
 
-      const token = await login("john", "password123");
+    const token = await login("john", "password123");
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-      expect(decoded.username).toBe("john");
-    });
+    expect(decoded.username).toBe("john");
   });
 
-  describe("with invalid credentials", () => {
-    it("should return false when credentials are invalid", async () => {
-      const result = await login("user", "wrongpassword");
+  it("should return false when credentials are invalid", async () => {
+    const result = await login("user", "wrongpassword");
 
-      expect(result).toBe(false);
-    });
+    expect(result).toBe(false);
   });
 
-  describe("with empty credentials", () => {
-    it("should return false when credentials are empty", async () => {
-      const result = await login("", "");
+  it("should return false when credentials are empty", async () => {
+    const result = await login("", "");
 
-      expect(result).toBe(false);
-    });
+    expect(result).toBe(false);
   });
 
-  describe("with null credentials", () => {
-    it("should return false when credentials are null", async () => {
-      const result = await login(null, null);
+  it("should return false when credentials are null", async () => {
+    const result = await login(null, null);
 
-      expect(result).toBe(false);
-    });
+    expect(result).toBe(false);
   });
 
-  describe("with undefined credentials", () => {
-    it("should return false when credentials are undefined", async () => {
-      const result = await login(undefined, undefined);
+  it("should return false when credentials are undefined", async () => {
+    const result = await login(undefined, undefined);
 
-      expect(result).toBe(false);
-    });
+    expect(result).toBe(false);
   });
 });
 
 // REGISTRATION
 describe("register", () => {
-  describe("with valid credentials", () => {
-    it("should save a new user to the database", async () => {
-      await register("john", "password123");
+  it("should save a new user with a hashed password", async () => {
+    await register("john", "password123");
 
-      const user = await User.findOne({ username: "john" });
+    const user = await User.findOne({ username: "john" });
 
-      expect(user).not.toBeNull();
-      expect(user.username).toBe("john");
-      expect(user.passwordHash).toBeDefined();
-      expect(user.passwordHash).not.toBe("password123");
-    });
+    expect(user).not.toBeNull();
+    expect(user.username).toBe("john");
+    expect(user.passwordHash).toBeDefined();
+    expect(user.passwordHash).not.toBe("password123");
   });
 
-  describe("with invalid credentials", () => {
-    it("should return false when username is missing", async () => {
-      const result = await register("", "password123");
+  it("should return false when username is missing", async () => {
+    const result = await register("", "password123");
 
-      expect(result).toBe(false);
-    });
-
-    it("should return false when password is missing", async () => {
-      const result = await register("john", "");
-
-      expect(result).toBe(false);
-    });
+    expect(result).toBe(false);
   });
 
-  describe("with an existing username", () => {
-    it("should return false when username already exists", async () => {
-      await register("john", "password123");
+  it("should return false when password is missing", async () => {
+    const result = await register("john", "");
 
-      const result = await register("john", "anotherPassword");
+    expect(result).toBe(false);
+  });
 
-      expect(result).toBe(false);
-    });
+  it("should return false when username already exists", async () => {
+    await register("john", "password123");
+
+    const result = await register("john", "anotherPassword");
+
+    expect(result).toBe(false);
+  });
+
+  it("should reject usernames shorter than 3 characters", async () => {
+    const result = await register("ab", "password123");
+
+    expect(result).toBe(false);
+  });
+
+  it("should reject passwords shorter than 8 characters", async () => {
+    const result = await register("john", "1234567");
+
+    expect(result).toBe(false);
   });
 });
 

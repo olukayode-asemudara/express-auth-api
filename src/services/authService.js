@@ -27,7 +27,7 @@ const login = async (username, password) => {
 };
 
 const register = async (username, password) => {
-  if (!username || !password) {
+  if (!username || !password || username.length < 3 || password.length < 8) {
     return false;
   }
 
