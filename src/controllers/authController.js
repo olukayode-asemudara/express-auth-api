@@ -3,7 +3,7 @@ import * as authService from "../services/authService.js";
 export const login = (req, res) => {
   console.log("Content-Type:", req.headers["content-type"]);
   console.log("Request body:", req.body);
-  
+
   const { username, password } = req.body;
 
   const isAuthenticated = authService.login(username, password);
@@ -15,10 +15,10 @@ export const login = (req, res) => {
   return res.status(401).json({ message: "Invalid credentials" });
 };
 
-export const register = (req, res) => {
+export const register = async (req, res) => {
   const { username, password } = req.body;
 
-  const isValid = authService.register(username, password);
+  const isValid = await authService.register(username, password);
 
   if (isValid) {
     return res.status(201).json({ message: "User registered successfully" });

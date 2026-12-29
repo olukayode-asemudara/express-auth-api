@@ -20,9 +20,16 @@ const register = async (username, password) => {
     passwordHash,
   });
 
-  await user.save();
+  try {
+    await user.save();
+    return user;
+  } catch (error) {
+    if (error.code === 11000) {
+      return false;
+    }
 
-  return user;
+    throw error;
+  }
 };
 
 const logout = () => {

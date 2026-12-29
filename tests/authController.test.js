@@ -1,5 +1,19 @@
 import request from "supertest";
 import app from "../src/app.js";
+import mongoose from "mongoose";
+import User from "../src/models/user.js";
+
+beforeAll(async () => {
+  await mongoose.connect("mongodb://127.0.0.1:27017/express_auth_test");
+});
+
+afterAll(async () => {
+  await mongoose.disconnect();
+});
+
+beforeEach(async () => {
+  await User.deleteMany({});
+});
 
 describe("POST /login", () => {
   it("should return 200 when credentials are valid", async () => {

@@ -88,4 +88,12 @@ describe("login with invalid credentials", () => {
       expect(result).toBe(true);
     });
   });
+
+  it("should return false when username already exists", async () => {
+    await register("john", "password123");
+
+    const result = await register("john", "anotherPassword");
+
+    expect(result).toBe(false);
+  });
 });
