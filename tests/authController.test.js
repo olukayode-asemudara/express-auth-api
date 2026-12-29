@@ -88,3 +88,43 @@ describe("POST /login", () => {
     });
   });
 });
+
+describe("GET /profile", () => {
+  it("should return 401 when no token is provided", async () => {
+    const response = await request(app).get("/profile");
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("Access denied. No token provided.");
+  });
+
+  it("should return 200 when a valid token is provided", async () => {
+    await request(app).post("/register").send({
+      username: "john",
+      password: "password123",
+    });
+
+    const loginResponse = await request(app).post("/login").send({
+      username: "john",
+      password: "password123",
+    });
+
+    const token = loginResponse.body.token;
+
+    const response = await request(app)
+      .get("/profile")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.message).toBe("Profile retrieved successfully");
+    expect(response.body.user.username).toBe("john");
+  });
+
+  it("should return 401 when an invalid token is provided", async () => {
+    const response = await request(app)
+      .get("/profile")
+      .set("Authorization", "Bearer invalid.token.here");
+
+    expect(response.status).toBe(401);
+    expect(response.body.message).toBe("Invalid or expired token.");
+  });
+});
