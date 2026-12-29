@@ -17,9 +17,14 @@ beforeEach(async () => {
 
 describe("POST /login", () => {
   it("should return 200 when credentials are valid", async () => {
+    await request(app).post("/register").send({
+      username: "john",
+      password: "password123",
+    });
+
     const response = await request(app).post("/login").send({
-      username: "admin",
-      password: "password",
+      username: "john",
+      password: "password123",
     });
 
     expect(response.status).toBe(200);
@@ -27,6 +32,11 @@ describe("POST /login", () => {
   });
 
   it("should return 401 when credentials are invalid", async () => {
+    await request(app).post("/register").send({
+      username: "john",
+      password: "password123",
+    });
+
     const response = await request(app).post("/login").send({
       username: "john",
       password: "wrongpassword",

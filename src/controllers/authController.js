@@ -1,12 +1,12 @@
 import * as authService from "../services/authService.js";
 
-export const login = (req, res) => {
+export const login = async (req, res) => {
   console.log("Content-Type:", req.headers["content-type"]);
   console.log("Request body:", req.body);
 
   const { username, password } = req.body;
 
-  const isAuthenticated = authService.login(username, password);
+  const isAuthenticated = await authService.login(username, password);
 
   if (isAuthenticated) {
     return res.status(200).json({ message: "Login successful" });

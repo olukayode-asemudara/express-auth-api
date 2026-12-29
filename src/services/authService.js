@@ -1,11 +1,20 @@
 import bcrypt from "bcrypt";
 import User from "../models/user.js";
 
-const login = (username, password) => {
-  if (username === "admin" && password === "password") {
-    return true;
+const login = async (username, password) => {
+  if (!username || !password) {
+    return false;
   }
-  return false;
+
+  const user = await User.findOne({ username });
+
+  if (!user) {
+    return false;
+  }
+
+  const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+
+  return isPasswordValid;
 };
 
 const register = async (username, password) => {
