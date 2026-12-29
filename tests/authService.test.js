@@ -1,4 +1,4 @@
-import { login, register } from "../src/services/authService.js";
+import { login, register, logout } from "../src/services/authService.js";
 
 describe("login with valid credentials", () => {
   it("should return true when credentials are valid", () => {
@@ -59,5 +59,13 @@ describe("login with invalid credentials", () => {
     const result = register("john", "");
 
     expect(result).toBe(false);
+  });
+
+  describe("logout", () => {
+    it("should return true when logout is successful", () => {
+      const result = logout();
+
+      expect(result).toBe(true);
+    });
   });
 });
