@@ -29,6 +29,7 @@ describe("POST /login", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.message).toBe("Login successful");
+    expect(response.body.token).toBeDefined();
   });
 
   it("should return 401 when credentials are invalid", async () => {

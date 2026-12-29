@@ -9,7 +9,10 @@ export const login = async (req, res) => {
   const isAuthenticated = await authService.login(username, password);
 
   if (isAuthenticated) {
-    return res.status(200).json({ message: "Login successful" });
+    return res.status(200).json({
+      message: "Login successful",
+      token: isAuthenticated,
+    });
   }
 
   return res.status(401).json({ message: "Invalid credentials" });

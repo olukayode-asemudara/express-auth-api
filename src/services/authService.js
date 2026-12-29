@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import User from "../models/user.js";
+import jwt from "jsonwebtoken";
 
 const login = async (username, password) => {
   if (!username || !password) {
@@ -14,7 +15,15 @@ const login = async (username, password) => {
 
   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
 
-  return isPasswordValid;
+  if (!isPasswordValid) {
+    return false;
+  }
+
+  const token = jwt.sign({ username: user.username }, process.env.JWT_SECRET, {
+    expiresIn: "1h",
+  });
+
+  return token;
 };
 
 const register = async (username, password) => {

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import User from "../src/models/user.js";
 import { login, register, logout } from "../src/services/authService.js";
+import jwt from "jsonwebtoken";
 
 beforeAll(async () => {
   await mongoose.connect("mongodb://127.0.0.1:27017/express_auth_test");
@@ -17,12 +18,14 @@ beforeEach(async () => {
 // LOGIN
 describe("login", () => {
   describe("with valid credentials", () => {
-    it("should return true when registered user provides correct credentials", async () => {
+    it("should return a valid JWT when credentials are correct", async () => {
       await register("john", "password123");
 
-      const result = await login("john", "password123");
+      const token = await login("john", "password123");
 
-      expect(result).toBe(true);
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+      expect(decoded.username).toBe("john");
     });
   });
 
