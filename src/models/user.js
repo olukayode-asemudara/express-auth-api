@@ -1,9 +1,10 @@
-class User {
-  constructor(id, username, passwordHash) {
-    this.id = id;
-    this.username = username;
-    this.passwordHash = passwordHash;
-  }
-}
+import mongoose from "mongoose";
+
+const userSchema = new mongoose.Schema({
+  username: { type: String, required: true, unique: true },
+  passwordHash: { type: String, required: true },
+});
+
+const User = mongoose.model("User", userSchema);
 
 export default User;
