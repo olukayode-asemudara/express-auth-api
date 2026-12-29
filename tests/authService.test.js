@@ -95,6 +95,24 @@ describe("register", () => {
 
     expect(result).toBe(false);
   });
+
+  it("should reject usernames shorter than 3 characters at model level", async () => {
+    const user = new User({
+      username: "ab",
+      passwordHash: "hashedpassword",
+    });
+
+    await expect(user.save()).rejects.toThrow(mongoose.Error.ValidationError);
+  });
+
+  it("should reject password hashes shorter than 8 characters", async () => {
+    const user = new User({
+      username: "john",
+      passwordHash: "short",
+    });
+
+    await expect(user.save()).rejects.toThrow(mongoose.Error.ValidationError);
+  });
 });
 
 // LOGOUT
